@@ -2,7 +2,7 @@ services:
   # --- Backend: Flask ML API ---
   - type: web
     name: sleep-oracle-backend
-    env: python
+    runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn app.app:app --bind 0.0.0.0:$PORT
@@ -12,8 +12,9 @@ services:
         value: 3.11.9
 
   # --- Frontend: React (Vite) static site ---
-  - type: static
+  - type: web
     name: sleep-oracle-frontend
+    runtime: static
     plan: free
     buildCommand: cd frontend && npm install && npm run build
     staticPublishPath: frontend/dist
