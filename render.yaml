@@ -1,0 +1,31 @@
+services:
+  # --- Backend: Flask ML API ---
+  - type: web
+    name: sleep-oracle-backend
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app.app:app --bind 0.0.0.0:$PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+
+  # --- Frontend: React (Vite) static site ---
+  - type: static
+    name: sleep-oracle-frontend
+    plan: free
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishPath: frontend/dist
+    envVars:
+      - key: VITE_API_URL
+        value: /api
+    routes:
+      # Proxy API calls same-origin to the backend (avoids CORS entirely)
+      - type: rewrite
+        source: /api/*
+        destination: https://sleep-oracle-backend.onrender.com/:splat
+      # SPA fallback so client-side routing works
+      - type: rewrite
+        source: /*
+        destination: /index.html
